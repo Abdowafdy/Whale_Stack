@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whale Stack | مجموعة الحيتان للذكاء الاصطناعي</title>
+<meta name="description" content="Whale Stack - تدريب الذكاء الاصطناعي والروبوتات. برامج معتمدة، تدريب أوفلاين، شهادات حكومية. متاح 24/7.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{
+--deep-navy:#0B1C2D;
+--ocean-blue:#0E2A47;
+--electric-blue:#00B3FF;
+--aqua-glow:#00F0C8;
+--soft-white:#F4F7FA;
+--glass:rgba(14,42,71,0.6);
+--glass-border:rgba(0,179,255,0.15);
+}
+body{font-family:'Cairo',sans-serif;background:var(--deep-navy);color:var(--soft-white);overflow-x:hidden;line-height:1.7}
+
+/* Loading */
+.loader{position:fixed;inset:0;background:var(--deep-navy);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity .8s,visibility .8s}
+.loader.done{opacity:0;visibility:hidden}
+.loader-whale{font-size:5rem;animation:swim 2.5s ease-in-out infinite;margin-bottom:1.5rem;filter:drop-shadow(0 0 20px var(--electric-blue))}
+@keyframes swim{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-15px) rotate(3deg)}}
+.loader-bar{width:180px;height:3px;background:rgba(0,179,255,.15);border-radius:3px;overflow:hidden}
+.loader-fill{height:100%;background:linear-gradient(90deg,var(--electric-blue),var(--aqua-glow));animation:fillBar 2s ease forwards}
+@keyframes fillBar{from{width:0}to{width:100%}}
+
+/* Particles */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;background:var(--electric-blue);opacity:.4;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(100vh) scale(0);opacity:0}15%{opacity:.4}85%{opacity:.4}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+.bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(0,179,255,.25),rgba(0,240,200,.08));border:1px solid rgba(0,179,255,.2);animation:bubbleUp ease-in-out infinite}
+@keyframes bubbleUp{0%{transform:translateY(100vh) translateX(0);opacity:0}20%{opacity:.5}80%{opacity:.5}100%{transform:translateY(-10vh) translateX(20px);opacity:0}}
+.neural{position:absolute;height:1px;background:linear-gradient(90deg,transparent,var(--electric-blue),transparent);opacity:.2;animation:neuralPulse 4s ease-in-out infinite}
+@keyframes neuralPulse{0%,100%{opacity:.1;transform:scaleX(.3)}50%{opacity:.35;transform:scaleX(1)}}
+.binary{position:absolute;font-family:monospace;font-size:11px;color:rgba(0,179,255,.1);animation:fall linear infinite;white-space:nowrap}
+@keyframes fall{0%{transform:translateY(-100px);opacity:0}10%{opacity:.2}90%{opacity:.2}100%{transform:translateY(100vh);opacity:0}}
+
+/* Header */
+.header{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:18px 0;transition:all .4s;background:transparent}
+.header.scrolled{background:rgba(11,28,45,.95);backdrop-filter:blur(20px);box-shadow:0 4px 30px rgba(0,179,255,.08);padding:12px 0}
+.header-inner{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{font-size:2.2rem;animation:logoFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 12px var(--electric-blue))}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.logo-text{display:flex;flex-direction:column}
+.logo-title{font-size:1.3rem;font-weight:900;letter-spacing:1px;color:var(--soft-white)}
+.logo-tag{font-size:.72rem;color:var(--aqua-glow);font-weight:700;letter-spacing:.5px}
+.nav{display:flex;align-items:center;gap:32px}
+.nav a{color:rgba(244,247,250,.8);text-decoration:none;font-weight:600;font-size:.92rem;transition:all .3s;position:relative;padding:4px 0}
+.nav a::after{content:'';position:absolute;bottom:0;right:0;width:0;height:2px;background:linear-gradient(90deg,var(--electric-blue),var(--aqua-glow));border-radius:1px;transition:width .3s}
+.nav a:hover{color:var(--electric-blue)}.nav a:hover::after{width:100%}
+.nav-cta{background:linear-gradient(135deg,var(--electric-blue),var(--aqua-glow));color:var(--deep-navy)!important;padding:10px 24px!important;border-radius:50px;font-weight:800!important;box-shadow:0 4px 20px rgba(0,179,255,.35);animation:ctaPulse 2.5s ease-in-out infinite}
+@keyframes ctaPulse{0%,100%{box-shadow:0 4px 20px rgba(0,179,255,.35)}50%{box-shadow:0 6px 30px rgba(0,179,255,.6)}}
+.nav-cta::after{display:none!important}
+.nav-cta:hover{transform:translateY(-2px)}
+.mobile-btn{display:none;background:none;border:none;color:var(--electric-blue);font-size:1.8rem;cursor:pointer}
+
+/* Mobile Menu */
+.mobile-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1001;opacity:0;visibility:hidden;transition:all .4s}
+.mobile-overlay.show{opacity:1;visibility:visible}
+.mobile-menu{position:fixed;top:0;right:-100%;width:300px;height:100vh;background:rgba(11,28,45,.98);backdrop-filter:blur(20px);z-index:1002;padding:80px 30px 30px;transition:right .4s;border-left:1px solid rgba(0,179,255,.15)}
+.mobile-menu.show{right:0}
+.mobile-menu a{display:block;color:var(--soft-white);text-decoration:none;font-size:1.1rem;font-weight:700;padding:14px 0;border-bottom:1px solid rgba(0,179,255,.1);transition:all .3s}
+.mobile-menu a:hover{color:var(--electric-blue);padding-right:8px}
+.mobile-close{position:absolute;top:20px;left:20px;background:none;border:none;color:var(--electric-blue);font-size:1.6rem;cursor:pointer}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:140px 24px 100px}
+.hero-wave{position:absolute;bottom:0;left:0;width:100%;height:180px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230E2A47' fill-opacity='0.7' d='M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,250.7C960,235,1056,181,1152,165.3C1248,149,1344,171,1392,181.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") no-repeat bottom;background-size:cover;animation:waveDrift 10s ease-in-out infinite alternate}
+@keyframes waveDrift{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;position:relative;z-index:2}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,179,255,.12);border:1px solid rgba(0,179,255,.25);padding:8px 20px;border-radius:50px;font-size:.85rem;color:var(--electric-blue);font-weight:600;margin-bottom:24px;animation:fadeUp 1s ease forwards;opacity:0}
+.hero-badge .spin{animation:spin 5s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.hero-title{font-size:3.2rem;font-weight:900;line-height:1.25;margin-bottom:18px;color:var(--soft-white);text-shadow:0 0 40px rgba(0,179,255,.15);animation:fadeUp 1s ease .2s forwards;opacity:0}
+.hero-title .accent{color:var(--electric-blue);position:relative}
+.hero-title .accent::after{content:'';position:absolute;bottom:-4px;right:0;width:100%;height:3px;background:linear-gradient(90deg,var(--electric-blue),var(--aqua-glow));border-radius:2px;animation:lineGrow .8s ease 1.2s forwards;transform-origin:right;transform:scaleX(0)}
+@keyframes lineGrow{to{transform:scaleX(1)}}
+.hero-typing{font-size:1.25rem;color:var(--aqua-glow);font-weight:700;margin-bottom:22px;min-height:2.2em;animation:fadeUp 1s ease .4s forwards;opacity:0}
+.hero-desc{font-size:1.05rem;color:rgba(244,247,250,.75);margin-bottom:32px;line-height:1.9;animation:fadeUp 1s ease .6s forwards;opacity:0}
+.hero-stats{display:flex;gap:28px;margin-bottom:32px;animation:fadeUp 1s ease .8s forwards;opacity:0}
+.hero-stat{text-align:center}
+.hero-stat-num{font-size:2rem;font-weight:900;color:var(--electric-blue);display:block;line-height:1}
+.hero-stat-label{font-size:.78rem;color:rgba(244,247,250,.6);margin-top:4px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp 1s ease 1s forwards;opacity:0}
+.btn-primary{background:linear-gradient(135deg,var(--electric-blue),var(--aqua-glow));color:var(--deep-navy);padding:16px 36px;border-radius:50px;font-weight:900;font-size:1.05rem;text-decoration:none;display:inline-flex;align-items:center;gap:10px;box-shadow:0 6px 25px rgba(0,179,255,.4);transition:all .3s;border:none;cursor:pointer;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transition:left .5s}
+.btn-primary:hover::before{left:100%}.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 35px rgba(0,179,255,.6)}
+.btn-secondary{background:transparent;color:var(--electric-blue);padding:16px 36px;border-radius:50px;font-weight:800;font-size:1.05rem;text-decoration:none;display:inline-flex;align-items:center;gap:10px;border:2px solid var(--electric-blue);transition:all .3s;cursor:pointer}
+.btn-secondary:hover{background:var(--electric-blue);color:var(--deep-navy);transform:translateY(-3px);box-shadow:0 6px 25px rgba(0,179,255,.25)}
+.hero-visual{position:relative;display:flex;align-items:center;justify-content:center}
+.whale-main{font-size:10rem;position:relative;z-index:2;animation:whale3D 7s ease-in-out infinite;filter:drop-shadow(0 0 25px rgba(0,179,255,.35))}
+@keyframes whale3D{0%,100%{transform:translateY(0) rotateY(-4deg) rotateX(3deg)}25%{transform:translateY(-12px) rotateY(4deg) rotateX(-2deg)}50%{transform:translateY(-4px) rotateY(-2deg) rotateX(4deg)}75%{transform:translateY(-18px) rotateY(2deg) rotateX(-3deg)}}
+.orbit{position:absolute;border:1.5px solid rgba(0,179,255,.15);border-radius:50%;animation:orbit linear infinite}
+.orbit:nth-child(1){width:260px;height:260px;animation-duration:22s}
+.orbit:nth-child(2){width:360px;height:360px;animation-duration:32s;animation-direction:reverse}
+.orbit:nth-child(3){width:460px;height:460px;animation-duration:45s}
+@keyframes orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.orbit-dot{position:absolute;width:10px;height:10px;background:var(--electric-blue);border-radius:50%;box-shadow:0 0 10px var(--electric-blue)}
+.float-icon{position:absolute;font-size:1.8rem;animation:floatIcon 4s ease-in-out infinite;opacity:.65}
+@keyframes floatIcon{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(8deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* Sections */
+.section{padding:100px 24px;position:relative;z-index:1}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-head{text-align:center;margin-bottom:60px}
+.section-label{display:inline-block;background:rgba(0,179,255,.1);border:1px solid rgba(0,179,255,.2);padding:6px 20px;border-radius:50px;font-size:.82rem;color:var(--electric-blue);font-weight:700;margin-bottom:14px}
+.section-title{font-size:2.4rem;font-weight:900;color:var(--soft-white);margin-bottom:14px;text-shadow:0 0 25px rgba(0,179,255,.1)}
+.section-sub{font-size:1.05rem;color:rgba(244,247,250,.65);max-width:550px;margin:0 auto}
+
+/* About */
+.about-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;padding:50px 40px;text-align:center;backdrop-filter:blur(15px);max-width:800px;margin:0 auto;transition:all .4s}
+.about-card:hover{border-color:rgba(0,179,255,.35);box-shadow:0 20px 50px rgba(0,179,255,.08)}
+.about-icon{font-size:3.5rem;margin-bottom:20px;display:inline-block;animation:logoFloat 3s ease-in-out infinite}
+.about-title{font-size:1.6rem;font-weight:900;color:var(--soft-white);margin-bottom:14px}
+.about-text{color:rgba(244,247,250,.75);font-size:1rem;line-height:1.9;margin-bottom:24px}
+.about-badges{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.about-badge{display:flex;align-items:center;gap:6px;background:rgba(0,240,200,.1);border:1px solid rgba(0,240,200,.2);padding:8px 18px;border-radius:50px;font-size:.85rem;color:var(--aqua-glow);font-weight:700}
+
+/* Program Cards */
+.program-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;max-width:900px;margin:0 auto}
+.program-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;padding:40px 30px;text-align:center;backdrop-filter:blur(15px);transition:all .4s;position:relative;overflow:hidden}
+.program-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(0,179,255,.08),transparent 70%);opacity:0;transition:opacity .4s}
+.program-card:hover::before{opacity:1}.program-card:hover{transform:translateY(-10px);border-color:rgba(0,179,255,.4);box-shadow:0 20px 45px rgba(0,179,255,.1)}
+.program-num{font-size:2.8rem;font-weight:900;color:var(--electric-blue);margin-bottom:12px;text-shadow:0 0 20px rgba(0,179,255,.2)}
+.program-card-title{font-size:1.3rem;font-weight:800;color:var(--soft-white);margin-bottom:12px}
+.program-card-desc{color:rgba(244,247,250,.65);font-size:.95rem;line-height:1.8}
+
+/* Features */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px}
+.feature-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:32px 24px;text-align:center;backdrop-filter:blur(12px);transition:all .4s;position:relative;overflow:hidden}
+.feature-card::after{content:'';position:absolute;bottom:0;right:0;width:100%;height:3px;background:linear-gradient(90deg,var(--electric-blue),var(--aqua-glow));transform:scaleX(0);transition:transform .4s;transform-origin:right}
+.feature-card:hover::after{transform:scaleX(1)}.feature-card:hover{transform:translateY(-8px);border-color:rgba(0,179,255,.35);box-shadow:0 15px 40px rgba(0,179,255,.08)}
+.feature-icon{font-size:2.4rem;margin-bottom:16px;display:inline-block;transition:transform .3s}
+.feature-card:hover .feature-icon{transform:scale(1.15) rotate(8deg)}
+.feature-title{font-size:1.1rem;font-weight:800;color:var(--soft-white);margin-bottom:10px}
+.feature-desc{font-size:.9rem;color:rgba(244,247,250,.6);line-height:1.7}
+
+/* Why */
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.why-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:35px 28px;text-align:center;backdrop-filter:blur(12px);transition:all .4s}
+.why-card:hover{transform:translateY(-6px);border-color:rgba(0,179,255,.3);box-shadow:0 12px 35px rgba(0,179,255,.06)}
+.why-icon{font-size:2.6rem;margin-bottom:14px}
+.why-title{font-size:1.1rem;font-weight:800;color:var(--soft-white);margin-bottom:8px}
+.why-desc{font-size:.9rem;color:rgba(244,247,250,.6);line-height:1.7}
+
+/* Urgency */
+.urgency{background:linear-gradient(135deg,rgba(0,179,255,.08),rgba(0,240,200,.05));border:1px solid rgba(0,179,255,.2);border-radius:24px;padding:50px 40px;text-align:center;max-width:700px;margin:0 auto;position:relative;overflow:hidden}
+.urgency::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(0,179,255,.06),transparent 60%);animation:urgencyGlow 8s ease-in-out infinite}
+@keyframes urgencyGlow{0%,100%{transform:translate(0,0)}50%{transform:translate(25%,25%)}}
+.urgency-icon{font-size:3rem;margin-bottom:16px;animation:pulseIcon 2s ease-in-out infinite}
+@keyframes pulseIcon{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.urgency-title{font-size:1.8rem;font-weight:900;color:var(--soft-white);margin-bottom:12px;position:relative;z-index:2}
+.urgency-text{color:rgba(244,247,250,.7);font-size:1.05rem;line-height:1.8;position:relative;z-index:2}
+
+/* CTA */
+.cta-section{background:linear-gradient(180deg,var(--ocean-blue),var(--deep-navy));position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,rgba(0,179,255,.08),transparent 60%);animation:ctaGlow 10s ease-in-out infinite}
+@keyframes ctaGlow{0%,100%{opacity:.5}50%{opacity:1}}
+.cta-inner{position:relative;z-index:2;text-align:center;max-width:700px;margin:0 auto}
+.cta-title{font-size:2.2rem;font-weight:900;color:var(--soft-white);margin-bottom:12px}
+.cta-sub{color:var(--aqua-glow);font-size:1.15rem;font-weight:700;margin-bottom:40px}
+.cta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:30px}
+.cta-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 24px;border-radius:16px;font-weight:800;font-size:1rem;text-decoration:none;color:#fff;transition:all .3s;position:relative;overflow:hidden}
+.cta-btn:hover{transform:translateY(-4px) scale(1.02);filter:brightness(1.1)}
+.cta-wa{background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 6px 25px rgba(37,211,102,.35)}
+.cta-wa2{background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 6px 25px rgba(52,211,153,.35)}
+.cta-ch{background:linear-gradient(135deg,var(--electric-blue),var(--aqua-glow));box-shadow:0 6px 25px rgba(0,179,255,.35)}
+.cta-fb{background:linear-gradient(135deg,#1877f2,#0d5cb6);box-shadow:0 6px 25px rgba(24,119,242,.35)}
+.cta-mail{background:linear-gradient(135deg,#ea4335,#c62828);box-shadow:0 6px 25px rgba(234,67,53,.35)}
+.cta-avail{display:inline-flex;align-items:center;gap:10px;background:rgba(0,179,255,.1);border:1px solid rgba(0,179,255,.25);padding:12px 28px;border-radius:50px;font-size:1rem;font-weight:800;color:var(--electric-blue);animation:availBlink 2s ease-in-out infinite}
+@keyframes availBlink{0%,100%{opacity:1}50%{opacity:.7}}
+.live-dot{width:10px;height:10px;background:#00ff88;border-radius:50%;animation:livePulse 1.5s ease-in-out infinite;box-shadow:0 0 10px #00ff88}
+@keyframes livePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+
+/* Footer */
+.footer{background:var(--deep-navy);border-top:1px solid rgba(0,179,255,.08);position:relative;padding-top:70px}
+.footer-wave{position:absolute;top:-1px;left:0;width:100%;height:70px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230B1C2D' fill-opacity='1' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") no-repeat top;background-size:cover}
+.footer-inner{max-width:1200px;margin:0 auto;padding:0 24px 30px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px}
+.footer-logo{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.footer-logo-icon{font-size:1.8rem;animation:logoFloat 3s ease-in-out infinite}
+.footer-logo-text{font-size:1.15rem;font-weight:900;color:var(--soft-white)}
+.footer-desc{color:rgba(244,247,250,.6);font-size:.88rem;line-height:1.8;margin-bottom:18px}
+.footer-title{font-size:1rem;font-weight:800;color:var(--electric-blue);margin-bottom:18px;position:relative;padding-bottom:10px}
+.footer-title::after{content:'';position:absolute;bottom:0;right:0;width:35px;height:2px;background:linear-gradient(90deg,var(--electric-blue),var(--aqua-glow));border-radius:1px}
+.footer-links{list-style:none}.footer-links li{margin-bottom:10px}
+.footer-links a{color:rgba(244,247,250,.6);text-decoration:none;font-size:.88rem;transition:all .3s;display:flex;align-items:center;gap:6px}
+.footer-links a:hover{color:var(--electric-blue);padding-right:4px}
+.footer-contact{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:rgba(244,247,250,.65);font-size:.88rem}
+.footer-contact-icon{color:var(--electric-blue);font-size:1.1rem}
+.footer-social{display:flex;gap:12px;margin-top:16px}
+.footer-social a{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:1.1rem;font-weight:800;transition:all .3s;background:linear-gradient(135deg,var(--electric-blue),var(--aqua-glow))}
+.footer-social a:hover{transform:translateY(-4px) scale(1.1);box-shadow:0 5px 20px rgba(0,179,255,.3)}
+.footer-bottom{border-top:1px solid rgba(0,179,255,.08);padding:22px 24px;text-align:center;color:rgba(244,247,250,.4);font-size:.82rem}
+.footer-bottom span{color:var(--electric-blue);font-weight:700}
+
+/* Floating WhatsApp */
+.float-wa{position:fixed;bottom:25px;left:25px;z-index:999;width:58px;height:58px;background:linear-gradient(135deg,#25d366,#128c7e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff;text-decoration:none;box-shadow:0 6px 25px rgba(37,211,102,.45);animation:waFloat 3s ease-in-out infinite,waPulse 2s ease-in-out infinite;transition:all .3s}
+.float-wa:hover{transform:scale(1.1);box-shadow:0 8px 30px rgba(37,211,102,.65)}
+@keyframes waFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes waPulse{0%,100%{box-shadow:0 6px 25px rgba(37,211,102,.45)}50%{box-shadow:0 6px 35px rgba(37,211,102,.75)}}
+.float-wa-tip{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);background:#fff;color:#333;padding:7px 14px;border-radius:10px;font-size:.75rem;font-weight:700;white-space:nowrap;opacity:0;visibility:hidden;transition:all .3s;box-shadow:0 4px 15px rgba(0,0,0,.2)}
+.float-wa-tip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff}
+.float-wa:hover .float-wa-tip{opacity:1;visibility:visible;bottom:70px}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(50px);transition:all .8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:all .8s ease}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:all .8s ease}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+.reveal-scale{opacity:0;transform:scale(.85);transition:all .8s ease}
+.reveal-scale.visible{opacity:1;transform:scale(1)}
+
+/* Responsive */
+@media(max-width:992px){
+.hero-inner{grid-template-columns:1fr;text-align:center}
+.hero-title{font-size:2.4rem}.hero-stats{justify-content:center}.hero-btns{justify-content:center}
+.whale-main{font-size:7rem}.program-grid{grid-template-columns:1fr}.footer-inner{grid-template-columns:repeat(2,1fr)}
+.cta-grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+.nav{display:none}.mobile-btn{display:block}
+.hero{padding:110px 16px 70px}.hero-title{font-size:1.9rem}.section{padding:60px 16px}.section-title{font-size:1.7rem}
+.cta-title{font-size:1.6rem}.footer-inner{grid-template-columns:1fr;gap:28px}
+.float-wa{width:50px;height:50px;font-size:1.3rem;bottom:18px;left:18px}
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+<div class="loader-whale">🐋</div>
+<div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Header -->
+<header class="header" id="header">
+<div class="header-inner">
+<div class="logo">
+<div class="logo-icon">🐋</div>
+<div class="logo-text">
+<div class="logo-title">Whale Stack</div>
+<div class="logo-tag">مجموعة الحيتان للذكاء الاصطناعي</div>
+</div>
+</div>
+<nav class="nav">
+<a href="#hero">الرئيسية</a>
+<a href="#about">عنّا</a>
+<a href="#program">البرنامج</a>
+<a href="#features">المميزات</a>
+<a href="#contact">تواصل</a>
+<a href="#contact" class="nav-cta">انضم الآن</a>
+</nav>
+<button class="mobile-btn" id="mobBtn">☰</button>
+</div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-overlay" id="mobOverlay"></div>
+<div class="mobile-menu" id="mobMenu">
+<button class="mobile-close" id="mobClose">✕</button>
+<a href="#hero">الرئيسية</a>
+<a href="#about">عنّا</a>
+<a href="#program">البرنامج</a>
+<a href="#features">المميزات</a>
+<a href="#why">لماذا نحن</a>
+<a href="#contact">تواصل معنا</a>
+</div>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+<div class="hero-inner">
+<div class="hero-text">
+<div class="hero-badge"><span class="spin">✅</span><span>سجل تجاري وضريبي حكومي معتمد</span></div>
+<h1 class="hero-title">اغمر في عالم<br><span class="accent">الذكاء الاصطناعي</span><br>والروبوتات</h1>
+<div class="hero-typing" id="typing"></div>
+<p class="hero-desc">انضم إلى Whale Stack - مجموعة الحيتان الرائدة في تدريب الذكاء الاصطناعي والروبوتات. برامج تدريبية أوفلاين معتمدة تؤهلك للعمل الحر والمنصات الدولية.</p>
+<div class="hero-stats">
+<div class="hero-stat"><span class="hero-stat-num" data-target="15">0</span><div class="hero-stat-label">ساعة تدريب</div></div>
+<div class="hero-stat"><span class="hero-stat-num" data-target="5">0</span><div class="hero-stat-label">محاضرات</div></div>
+<div class="hero-stat"><span class="hero-stat-num" data-target="2">0</span><div class="hero-stat-label">أسبوعين</div></div>
+<div class="hero-stat"><span class="hero-stat-num" data-target="100">0</span><div class="hero-stat-label">% عملي</div></div>
+</div>
+<div class="hero-btns">
+<a href="#contact" class="btn-primary"><span>🚀</span><span>سجل الآن</span></a>
+<a href="#program" class="btn-secondary"><span>📚</span><span>تعرف على البرنامج</span></a>
+</div>
+</div>
+<div class="hero-visual">
+<div class="orbit"><div class="orbit-dot" style="top:0;left:50%;transform:translate(-50%,-50%)"></div></div>
+<div class="orbit"><div class="orbit-dot" style="top:50%;right:0;transform:translate(50%,-50%)"></div></div>
+<div class="orbit"><div class="orbit-dot" style="bottom:0;left:50%;transform:translate(-50%,50%)"></div></div>
+<div class="whale-main">🐋</div>
+<div class="float-icon" style="top:8%;right:8%;animation-delay:0s">🤖</div>
+<div class="float-icon" style="top:18%;left:12%;animation-delay:.6s">💻</div>
+<div class="float-icon" style="bottom:18%;right:18%;animation-delay:1.2s">🎓</div>
+<div class="float-icon" style="bottom:28%;left:8%;animation-delay:1.8s">⚡</div>
+<div class="float-icon" style="top:48%;right:3%;animation-delay:2.4s">🧠</div>
+</div>
+</div>
+<div class="hero-wave"></div>
+</section>
+
+<!-- About -->
+<section class="section" id="about">
+<div class="section-inner">
+<div class="section-head reveal">
+<div class="section-label">🐋 من نحن</div>
+<h2 class="section-title">Whale Stack - مجموعة الحيتان</h2>
+<p class="section-sub">ندمج قوة الحيتان مع ذكاء التكنولوجيا لتقديم تدريب احترافي في مجال الذكاء الاصطناعي والروبوتات</p>
+</div>
+<div class="about-card reveal">
+<div class="about-icon">🐋</div>
+<h3 class="about-title">شركة معتمدة وموثوقة</h3>
+<p class="about-text">Whale Stack هي شركة مسجلة رسمياً بسجل تجاري وضريبي حكومي. نختص في تدريب الذكاء الاصطناعي والروبوتات للمبتدئين والمحترفين والشركات. نؤمن بأن المعرفة العميقة مثل عمق المحيط، والقوة الجماعية مثل مجموعة الحيتان.</p>
+<div class="about-badges">
+<div class="about-badge">✅ سجل تجاري حكومي</div>
+<div class="about-badge">✅ سجل ضريبي معتمد</div>
+<div class="about-badge">✅ متخصصون في AI</div>
+<div class="about-badge">✅ تدريب احترافي</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Program -->
+<section class="section" id="program">
+<div class="section-inner">
+<div class="section-head reveal">
+<div class="section-label">🎯 البرنامج الرائد</div>
+<h2 class="section-title">برمجة الروبوتات والذكاء الاصطناعي</h2>
+<p class="section-sub">المستوى الأول - من الصفر إلى الاحتراف في أسبوعين فقط</p>
+</div>
+<div class="program-grid">
+<div class="program-card reveal">
+<div class="program-num">1️⃣</div>
+<h3 class="program-card-title">التصميم الميكانيكي للروبوتات</h3>
+<p class="program-card-desc">تعلم أساسيات تصميم هياكل الروبوتات، حركتها، وميكانيكا الجزء المتحرك. تصميم عملي على نماذج حقيقية مع تطبيقات مباشرة.</p>
+</div>
+<div class="program-card reveal">
+<div class="program-num">2️⃣</div>
+<h3 class="program-card-title">برمجة الروبوتات</h3>
+<p class="program-card-desc">كتابة الأكواد الذكية التي تتحكم في حركة الروبوتات، استجابتها للبيئة، واتخاذ القرارات المستقلة باستخدام الذكاء الاصطناعي.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features">
+<div class="section-inner">
+<div class="section-head reveal">
+<div class="section-label">✨ محتوى البرنامج</div>
+<h2 class="section-title">مميزات البرنامج التدريبي</h2>
+<p class="section-sub">كل ما تحتاجه لتبدأ رحلتك في عالم الذكاء الاصطناعي والروبوتات</p>
+</div>
+<div class="features-grid">
+<div class="feature-card reveal"><div class="feature-icon">🏢</div><h3 class="feature-title">تدريب أوفلاين بالكامل</h3><p class="feature-desc">تعلم وجهاً لوجه في بيئة تفاعلية حقيقية مع تواصل مباشر مع المدربين</p></div>
+<div class="feature-card reveal"><div class="feature-icon">📜</div><h3 class="feature-title">شهادة معتمدة</h3><p class="feature-desc">احصل على شهادة من سجل تجاري وضريبي حكومي تضيف قيمة لسيرتك المهنية</p></div>
+<div class="feature-card reveal"><div class="feature-icon">🌍</div><h3 class="feature-title">يؤهلك للمنصات الدولية</h3><p class="feature-desc">برامجنا تؤهلك للعمل على المنصات الدولية وتحقيق دخل مستقل</p></div>
+<div class="feature-card reveal"><div class="feature-icon">💼</div><h3 class="feature-title">يؤهلك للعمل الحر</h3><p class="feature-desc">اكتسب المهارات المطلوبة للعمل كمستقل في مجال الروبوتات والذكاء الاصطناعي</p></div>
+<div class="feature-card reveal"><div class="feature-icon">⚡</div><h3 class="feature-title">أسبوعين مكثفين</h3><p class="feature-desc">برنامج فعال: يومين بالأسبوع، 5 محاضرات، 15 ساعة تدريبية كاملة</p></div>
+<div class="feature-card reveal"><div class="feature-icon">👥</div><h3 class="feature-title">تدريب تفاعلي مباشر</h3><p class="feature-desc">تدريب 100% عملي وتفاعلي بدون نظريات جافة، تطبيق مباشر على المشاريع</p></div>
+<div class="feature-card reveal"><div class="feature-icon">🧠</div><h3 class="feature-title">مدربون خبراء</h3><p class="feature-desc">تعلم من نخبة المدربين المتخصصين في مجال الذكاء الاصطناعي والروبوتات</p></div>
+<div class="feature-card reveal"><div class="feature-icon">📈</div><h3 class="feature-title">يؤهلك للمستويات المتقدمة</h3><p class="feature-desc">استكمال المستويات يفتح لك أبواب الشركات الكبرى والمشاريع الضخمة</p></div>
+</div>
+</div>
+</section>
+
+<!-- Why -->
+<section class="section" id="why">
+<div class="section-inner">
+<div class="section-head reveal">
+<div class="section-label">💎 لماذا Whale Stack؟</div>
+<h2 class="section-title">اختلافنا يصنع الفارق</h2>
+<p class="section-sub">نحن لا نقدم تدريباً فقط، نصنع مستقبلاً</p>
+</div>
+<div class="why-grid">
+<div class="why-card reveal"><div class="why-icon">🏛️</div><h3 class="why-title">مصداقية حكومية</h3><p class="why-desc">شركة مسجلة رسمياً بسجل تجاري وضريبي حكومي معتمد</p></div>
+<div class="why-card reveal"><div class="why-icon">🔧</div><h3 class="why-title">تدريب 100% عملي</h3><p class="why-desc">لا نظريات جافة، فقط تطبيق مباشر على مشاريع حقيقية</p></div>
+<div class="why-card reveal"><div class="why-icon">🚀</div><h3 class="why-title">تحول مهني سريع</h3><p class="why-desc">في أسبوعين فقط اكتسب مهارة تؤهلك لسوق العمل التقني</p></div>
+<div class="why-card reveal"><div class="why-icon">🌐</div><h3 class="why-title">فرص عالمية</h3><p class="why-desc">تأهيلك للعمل الحر على المنصات الدولية الشهيرة</p></div>
+<div class="why-card reveal"><div class="why-icon">⏰</div><h3 class="why-title">دعم 24/7</h3><p class="why-desc">فريق دعم متاح طوال أيام الأسبوع على مدار الساعة</p></div>
+<div class="why-card reveal"><div class="why-icon">🤝</div><h3 class="why-title">مجتمع داعم</h3><p class="why-desc">انضم إلى مجموعة الحيتان - شبكة علاقات وفرص مستمرة</p></div>
+</div>
+</div>
+</section>
+
+<!-- Urgency -->
+<section class="section">
+<div class="section-inner">
+<div class="urgency reveal">
+<div class="urgency-icon">🔥</div>
+<h3 class="urgency-title">مقاعد محدودة للتدريب الأوفلاين!</h3>
+<p class="urgency-text">لا تفوت الفرصة للانضمام إلى برنامج Whale Stack الرائد. التسجيل مفتوح الآن والمقاعد محدودة للحفاظ على جودة التدريب التفاعلي. احجز مقعدك اليوم وابدأ رحلتك نحو مستقبل تقني مشرق.</p>
+</div>
+</div>
+</section>
+
+<!-- CTA -->
+<section class="section cta-section" id="contact">
+<div class="section-inner">
+<div class="cta-inner reveal">
+<h2 class="cta-title">🚀 تواصل مع Whale Stack الآن</h2>
+<p class="cta-sub">فريقنا متاح للرد على استفساراتك في أي وقت</p>
+<div class="cta-grid">
+<a href="https://wa.me/201039024404" target="_blank" class="cta-btn cta-wa"><span>📱</span><span>واتساب 1</span></a>
+<a href="https://wa.me/201039022403" target="_blank" class="cta-btn cta-wa2"><span>📱</span><span>واتساب 2</span></a>
+<a href="https://whatsapp.com/channel/0029Vb6UGDH0rGiTAz5Fmr2o" target="_blank" class="cta-btn cta-ch"><span>📢</span><span>قناة واتساب</span></a>
+<a href="https://www.facebook.com/share/1USx7MnSPa/" target="_blank" class="cta-btn cta-fb"><span>👥</span><span>فيسبوك</span></a>
+<a href="mailto:whalestack99@gmail.com" class="cta-btn cta-mail"><span>📧</span><span>إرسال بريد</span></a>
+</div>
+<div class="cta-avail"><span class="live-dot"></span><span>متاح طوال أيام الأسبوع – 24 ساعة يومياً</span></div>
+</div>
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+<div class="footer-wave"></div>
+<div class="footer-inner">
+<div>
+<div class="footer-logo"><div class="footer-logo-icon">🐋</div><div class="footer-logo-text">Whale Stack</div></div>
+<p class="footer-desc">مجموعة الحيتان للذكاء الاصطناعي - ندمج قوة الحيتان مع ذكاء التكنولوجيا. تدريب احترافي في الذكاء الاصطناعي والروبوتات للمبتدئين والمحترفين.</p>
+<div class="footer-social">
+<a href="https://www.facebook.com/share/1USx7MnSPa/" target="_blank" title="فيسبوك">f</a>
+<a href="https://whatsapp.com/channel/0029Vb6UGDH0rGiTAz5Fmr2o" target="_blank" title="قناة واتساب">W</a>
+<a href="https://wa.me/201039024404" target="_blank" title="واتساب">📱</a>
+</div>
+</div>
+<div>
+<h4 class="footer-title">روابط سريعة</h4>
+<ul class="footer-links">
+<li><a href="#hero">🏠 الرئيسية</a></li>
+<li><a href="#about">🐋 عنّا</a></li>
+<li><a href="#program">📚 البرنامج</a></li>
+<li><a href="#features">✨ المميزات</a></li>
+<li><a href="#contact">📞 تواصل معنا</a></li>
+</ul>
+</div>
+<div>
+<h4 class="footer-title">خدماتنا</h4>
+<ul class="footer-links">
+<li><a href="#program">🤖 برمجة الروبوتات</a></li>
+<li><a href="#program">🧠 الذكاء الاصطناعي</a></li>
+<li><a href="#program">🔧 التصميم الميكانيكي</a></li>
+<li><a href="#program">📜 شهادات معتمدة</a></li>
+<li><a href="#program">🌍 تأهيل دولي</a></li>
+</ul>
+</div>
+<div>
+<h4 class="footer-title">تواصل معنا</h4>
+<div class="footer-contact"><span class="footer-contact-icon">📱</span><span>+20 10 39024404</span></div>
+<div class="footer-contact"><span class="footer-contact-icon">📱</span><span>+20 1039022403</span></div>
+<div class="footer-contact"><span class="footer-contact-icon">📧</span><span>whalestack99@gmail.com</span></div>
+<div class="footer-contact"><span class="footer-contact-icon">⏰</span><span>متاح 24/7 - كل أيام الأسبوع</span></div>
+</div>
+</div>
+<div class="footer-bottom">
+<p>© 2024 <span>Whale Stack</span> - مجموعة الحيتان للذكاء الاصطناعي. جميع الحقوق محفوظة. | سجل تجاري وضريبي حكومي معتمد</p>
+</div>
+</footer>
+
+<!-- Floating WhatsApp -->
+<a href="https://wa.me/201039024404" target="_blank" class="float-wa">
+<span>💬</span>
+<span class="float-wa-tip">تواصل معنا على واتساب</span>
+</a>
+
+<script>
+// Loader
+window.addEventListener('load',()=>{setTimeout(()=>document.getElementById('loader').classList.add('done'),2200)});
+
+// Particles
+const pContainer=document.getElementById('particles');
+for(let i=0;i<25;i++){
+let p=document.createElement('div');p.className='particle';
+p.style.left=Math.random()*100+'%';p.style.animationDuration=(Math.random()*10+10)+'s';
+p.style.animationDelay=Math.random()*10+'s';p.style.width=(Math.random()*4+2)+'px';p.style.height=p.style.width;
+pContainer.appendChild(p);
+}
+for(let i=0;i<12;i++){
+let b=document.createElement('div');b.className='bubble';
+b.style.left=Math.random()*100+'%';b.style.width=(Math.random()*25+10)+'px';b.style.height=b.style.width;
+b.style.animationDuration=(Math.random()*8+8)+'s';b.style.animationDelay=Math.random()*8+'s';
+pContainer.appendChild(b);
+}
+for(let i=0;i<8;i++){
+let n=document.createElement('div');n.className='neural';
+n.style.top=Math.random()*100+'%';n.style.left=Math.random()*100+'%';
+n.style.width=(Math.random()*180+80)+'px';n.style.transform='rotate('+(Math.random()*360)+'deg)';
+n.style.animationDelay=Math.random()*4+'s';pContainer.appendChild(n);
+}
+for(let i=0;i<6;i++){
+let bin=document.createElement('div');bin.className='binary';
+bin.style.left=Math.random()*100+'%';bin.style.animationDuration=(Math.random()*15+15)+'s';
+bin.style.animationDelay=Math.random()*15+'s';
+bin.textContent=Array(18).fill(0).map(()=>Math.random()>.5?'1':'0').join(' ');
+pContainer.appendChild(bin);
+}
+
+// Typing
+const texts=['تعلم برمجة الروبوتات 🤖','اكتشف عالم الذكاء الاصطناعي 🧠','ابنِ مستقبلك التقني 🚀','انضم إلى مجموعة الحيتان 🐋'];
+let ti=0,ci=0,del=false;
+const te=document.getElementById('typing');
+function type(){
+let t=texts[ti];
+if(del){te.textContent=t.substring(0,ci-1);ci--}else{te.textContent=t.substring(0,ci+1);ci++}
+let sp=del?50:100;
+if(!del&&ci===t.length){sp=2000;del=true}else if(del&&ci===0){del=false;ti=(ti+1)%texts.length;sp=500}
+setTimeout(type,sp);
+}
+setTimeout(type,1800);
+
+// Counters
+function counters(){
+document.querySelectorAll('[data-target]').forEach(c=>{
+let t=parseInt(c.getAttribute('data-target')),d=2000,inc=t/(d/16),cur=0;
+function up(){cur+=inc;if(cur<t){c.textContent=Math.floor(cur);requestAnimationFrame(up)}else{c.textContent=t}}
+let o=new IntersectionObserver(e=>{if(e[0].isIntersecting){up();o.disconnect()}},{threshold:.5});
+o.observe(c);
+});
+}
+counters();
+
+// Reveal
+function reveal(){
+['.reveal','.reveal-left','.reveal-right','.reveal-scale'].forEach(s=>{
+document.querySelectorAll(s).forEach(el=>{
+let o=new IntersectionObserver(e=>{if(e[0].isIntersecting)el.classList.add('visible')},{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+o.observe(el);
+});
+});
+}
+reveal();
+
+// Header scroll
+window.addEventListener('scroll',()=>{
+document.getElementById('header').classList.toggle('scrolled',window.scrollY>50);
+});
+
+// Mobile menu
+const mobBtn=document.getElementById('mobBtn'),mobMenu=document.getElementById('mobMenu'),mobOverlay=document.getElementById('mobOverlay'),mobClose=document.getElementById('mobClose');
+function openMob(){mobMenu.classList.add('show');mobOverlay.classList.add('show');document.body.style.overflow='hidden'}
+function closeMob(){mobMenu.classList.remove('show');mobOverlay.classList.remove('show');document.body.style.overflow=''}
+mobBtn.addEventListener('click',openMob);mobClose.addEventListener('click',closeMob);mobOverlay.addEventListener('click',closeMob);
+document.querySelectorAll('.mobile-menu a').forEach(a=>a.addEventListener('click',closeMob));
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+a.addEventListener('click',function(e){e.preventDefault();let t=document.querySelector(this.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+});
+
+// Magnetic buttons
+document.querySelectorAll('.btn-primary,.btn-secondary,.cta-btn').forEach(btn=>{
+btn.addEventListener('mousemove',e=>{
+let r=btn.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+btn.style.transform=`translate(${x*.15}px,${y*.15}px)`;
+});
+btn.addEventListener('mouseleave',()=>{btn.style.transform=''});
+});
+
+// Parallax
+window.addEventListener('scroll',()=>{
+let s=window.scrollY;
+let w=document.querySelector('.whale-main');if(w)w.style.transform=`translateY(${s*.08}px) rotateY(-4deg) rotateX(3deg)`;
+document.querySelectorAll('.float-icon').forEach((ic,i)=>{ic.style.transform=`translateY(${s*(.04+i*.015)}px)`});
+});
+
+// Glitch logo
+setInterval(()=>{
+let lt=document.querySelector('.logo-title');if(!lt)return;
+lt.style.textShadow=`${Math.random()*3-1.5}px ${Math.random()*3-1.5}px 0 rgba(0,179,255,.4),${Math.random()*3-1.5}px ${Math.random()*3-1.5}px 0 rgba(0,240,200,.4)`;
+setTimeout(()=>{lt.style.textShadow='0 0 20px rgba(0,179,255,.2)'},120);
+},6000);
+</script>
+</body>
+</html>
